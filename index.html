@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' blob: data: https://*.github.io; media-src 'self' blob: https://*.github.io; connect-src 'self' https://api.github.com https://*.github.io; base-uri 'none'; form-action 'none'">
+<title>Media links</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light dark;--bg:#eef1ee;--card:#fff;--ink:#17211c;--dim:#55635b;--line:#cdd6d0;--go:#0b6b46;--go-ink:#fff;--bad:#b3261e;--wash:#dcebe2}
+@media (prefers-color-scheme:dark){:root{--bg:#101613;--card:#19211d;--ink:#e8efea;--dim:#9dada4;--line:#324039;--go:#62d6a0;--go-ink:#08251a;--bad:#ff9a90;--wash:#1d3229}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+h1{font-size:1.5rem;line-height:1.2;margin:0;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:32px 0 12px}
+p{margin:0 0 12px}
+a{color:var(--go)}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}
+button:hover{border-color:var(--go)}
+button:disabled{opacity:.5;cursor:default}
+button.main{background:var(--go);color:var(--go-ink);border-color:var(--go);font-weight:600}
+button.bad{color:var(--bad)}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+label.f{display:block;font-weight:600;margin-bottom:14px}
+input[type=text],input[type=password]{display:block;width:100%;min-height:44px;margin-top:4px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-weight:400}
+.check{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--go);flex:none}
+ol{padding-left:22px;margin:0 0 18px}li{margin-bottom:6px}
+.dim{color:var(--dim);font-size:.9rem}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+#drop{display:block;width:100%;padding:44px 20px;border:2px dashed var(--go);border-radius:12px;background:var(--wash);text-align:center}
+#drop b{display:block;font-size:1.2rem}
+#drop.over{border-style:solid}
+#msg{margin:14px 0;padding:12px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);overflow-wrap:anywhere}
+#msg.err{border-color:var(--bad);color:var(--bad)}
+#queue{margin-top:16px}
+.q{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.q .th{width:56px;height:56px;object-fit:cover;border-radius:6px;background:var(--wash)}
+.q .nm{display:flex;align-items:center;gap:4px}
+.q .nm input{margin:0;min-width:0}
+progress{width:100%;height:8px;accent-color:var(--go)}
+#queue>.row{margin-top:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.item .th{width:100%;height:160px;object-fit:contain;background:var(--wash);display:block}
+.item .body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
+.item .name{font-weight:600;overflow-wrap:anywhere}
+.item .row{margin-top:auto}
+.item .copy{flex:1}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>Media links</h1><span id="who" class="dim" hidden></span></div><button id="settings" hidden>Settings</button></header>
+
+<section id="setup" class="card" hidden>
+  <p><b>Locked</b></p>
+  <p>Only the owner can upload here. To unlock it, verify with a GitHub token:</p>
+  <ol>
+    <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">GitHub’s new token page</a>.</li>
+    <li>Under “Repository access”, choose “Only select repositories” and pick this repo.</li>
+    <li>Under permissions, set “Contents” to “Read and write”.</li>
+    <li>Generate the token and paste it below.</li>
+  </ol>
+  <label class="f">Repo (owner/name)<input id="repo" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="yourname/media"></label>
+  <label class="f">Token<input id="token" type="password" autocomplete="off" placeholder="github_pat_…"></label>
+  <label class="check"><input id="remember" type="checkbox" checked><span>Remember on this device<br><span class="dim">Turn this off on a shared computer.</span></span></label>
+  <div class="row"><button id="connect" class="main">Verify and unlock</button><button id="forget" class="bad" hidden>Remove token</button><button id="cancel" hidden>Cancel</button></div>
+</section>
+
+<section id="upload" hidden>
+  <button id="drop"><b>Add images, GIFs or videos</b><span class="dim">Tap to choose, drag files here, or paste</span></button>
+  <input id="file" type="file" multiple hidden accept="image/png,image/jpeg,image/gif,image/webp,image/avif,video/mp4,video/webm,video/quicktime">
+</section>
+<div id="msg" role="status" aria-live="polite" hidden></div>
+<section id="queue" hidden><div id="qlist"></div><div class="row"><button id="go" class="main">Upload</button><button id="clear">Clear</button></div></section>
+
+<section id="lib" hidden><h2 id="count">Your files</h2><div id="grid"></div></section>
+</main>
+
+<script>
+'use strict';
+const DIR = 'f';                       // folder the files go in; changing it later won't move old files
+const MAX = 100 * 1024 * 1024;         // GitHub rejects files above 100 MB
+// Who may use this page. Empty = only the repo's owner. For an organisation's repo, list names: ['alice'].
+const ALLOWED = [];
+const BIG = 25 * 1024 * 1024;
+const KEY = 'media-links:' + location.pathname.replace(/index\.html$/, '');
+// SVG and HTML are left out on purpose: they can run scripts on this site and read the token.
+const TYPES = {png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',avif:'image/avif',mp4:'video/mp4',webm:'video/webm',mov:'video/quicktime'};
+const VIDEO = /\.(mp4|webm|mov)$/i;
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const size = b => b < 1048576 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+let me = '', cfg = null, queue = [], files = [], busy = false;
+const fresh = new Map();               // path -> {preview, state} for files uploaded in this visit
+
+/* ---------- storage ---------- */
+function load() {
+  for (const s of ['localStorage', 'sessionStorage']) {
+    try { const v = JSON.parse(window[s].getItem(KEY)); if (v && v.token && v.repo) return v; } catch {}
+  }
+  return null;
+}
+function save(v, remember) {
+  wipe();
+  try { (remember ? localStorage : sessionStorage).setItem(KEY, JSON.stringify(v)); } catch {}
+}
+function wipe() {
+  for (const s of ['localStorage', 'sessionStorage']) { try { window[s].removeItem(KEY); } catch {} }
+}
+
+/* ---------- addresses ---------- */
+function guessRepo() {
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/i);
+  if (!m) return '';
+  const first = location.pathname.split('/').filter(Boolean)[0];
+  return m[1] + '/' + (first && first !== 'index.html' ? first : location.hostname);
+}
+function base() {
+  if (location.protocol === 'https:') return new URL('.', location.href.split(/[?#]/)[0]).href;
+  const [o, r] = cfg.repo.split('/');
+  const host = o.toLowerCase() + '.github.io';
+  return 'https://' + host + '/' + (r.toLowerCase() === host ? '' : r + '/');
+}
+const link = path => base() + path.split('/').map(encodeURIComponent).join('/');
+
+/* ---------- GitHub ---------- */
+function api(method, path, body, onProgress, c = cfg) {
+  return new Promise((ok, no) => {
+    const x = new XMLHttpRequest();
+    x.open(method, 'https://api.github.com' + (path === '/user' ? path : '/repos/' + c.repo + path) + (method === 'GET' ? (path.includes('?') ? '&' : '?') + 't=' + Date.now() : ''));
+    x.setRequestHeader('Accept', 'application/vnd.github+json');
+    x.setRequestHeader('Authorization', 'Bearer ' + c.token);
+    if (onProgress) x.upload.onprogress = e => e.lengthComputable && onProgress(e.loaded / e.total);
+    x.onload = () => {
+      let d = {}; try { d = JSON.parse(x.responseText); } catch {}
+      if (x.status < 300) return ok(d);
+      no(Object.assign(new Error(explain(x.status, d.message || '')), {status: x.status}));
+    };
+    x.onerror = () => no(new Error('Could not reach GitHub. Check your connection and try again.'));
+    x.send(body ? JSON.stringify(body) : null);
+  });
+}
+function explain(s, m) {
+  if (s === 401) return 'GitHub did not accept the token. It may have expired. Add a new one in Settings.';
+  if ((s === 403 || s === 429) && /rate limit/i.test(m)) return 'GitHub’s rate limit was reached. Wait a while and try again.';
+  if (s === 403) return 'The token can’t write to this repo. It needs “Contents: Read and write”.';
+  if (s === 404) return 'Repo not found. Check the name, and that the token has access to it.';
+  if (s === 413 || /too large/i.test(m)) return 'GitHub says this file is too large to upload from a browser. Compress it, or add it with git.';
+  return 'GitHub error ' + s + (m ? ': ' + m : '');
+}
+// Asks GitHub whose token this is. GitHub itself also refuses writes from anyone without access.
+async function verify(c) {
+  me = '';
+  const [user, repo] = await Promise.all([api('GET', '/user', null, null, c), api('GET', '', null, null, c)]);
+  const ok = ALLOWED.length ? ALLOWED : [repo.full_name.split('/')[0]];
+  if (!ok.some(n => n.toLowerCase() === user.login.toLowerCase())) throw new Error('Signed in as ' + user.login + ', but only ' + ok.join(', ') + ' can upload here.');
+  if (!repo.permissions?.push) throw new Error(user.login + ' has no write access to this repo.');
+  me = user.login; $('who').textContent = 'Verified as ' + me;
+  return repo;
+}
+// One commit per batch, so ten files cause one site rebuild instead of ten.
+async function commit(entries, message) {
+  for (let i = 0; ; i++) {
+    const head = (await api('GET', '/git/ref/heads/' + cfg.branch)).object.sha;
+    const root = (await api('GET', '/git/commits/' + head)).tree.sha;
+    const tree = await api('POST', '/git/trees', {base_tree: root, tree: entries});
+    const c = await api('POST', '/git/commits', {message, tree: tree.sha, parents: [head]});
+    try { return await api('PATCH', '/git/refs/heads/' + cfg.branch, {sha: c.sha}); }
+    catch (e) { if (i >= 3 || ![409, 422].includes(e.status)) throw e; await wait(800); }
+  }
+}
+async function refresh() {
+  const t = await api('GET', '/git/trees/' + encodeURIComponent(cfg.branch) + '?recursive=1');
+  files = t.tree.filter(f => f.type === 'blob' && f.path.startsWith(DIR + '/')).map(f => ({path: f.path, size: f.size}));
+}
+
+/* ---------- messages ---------- */
+function say(text, err) { const m = $('msg'); m.hidden = !text; m.textContent = text || ''; m.className = err ? 'err' : ''; }
+
+/* ---------- views ---------- */
+function view(setup) {
+  $('setup').hidden = !setup;
+  $('upload').hidden = $('lib').hidden = setup;
+  $('settings').hidden = $('who').hidden = setup;
+  $('queue').hidden = setup || !queue.length;
+  $('forget').hidden = !cfg; $('cancel').hidden = !cfg || !me;
+  if (setup) { $('repo').value = guessRepo() || (cfg ? cfg.repo : ''); $('token').value = cfg ? cfg.token : ''; $('repo').readOnly = !!guessRepo(); }
+}
+function thumb(src, name) {
+  if (VIDEO.test(name)) return el('video', {className: 'th', src: src + '#t=0.1', preload: 'metadata', muted: true, playsInline: true});
+  return el('img', {className: 'th', src, alt: '', loading: 'lazy'});
+}
+async function copy(text, btn) {
+  let ok = true;
+  try { await navigator.clipboard.writeText(text); }
+  catch {
+    const t = el('textarea', {value: text}); document.body.append(t); t.select();
+    try { ok = document.execCommand('copy'); } catch { ok = false; } t.remove();
+  }
+  if (!ok) return say('Copy this link: ' + text);
+  const old = btn.textContent; btn.textContent = 'Copied'; setTimeout(() => { if (btn.textContent === 'Copied') btn.textContent = old; }, 1500);
+}
+function drawLib() {
+  const order = [...fresh.keys()];
+  const list = [...files].sort((a, b) => order.indexOf(b.path) - order.indexOf(a.path) || a.path.localeCompare(b.path));
+  const total = files.reduce((n, f) => n + (f.size || 0), 0);
+  $('count').textContent = files.length ? 'Your files (' + files.length + ', ' + size(total) + ' of 1 GB)' : 'No files yet';
+  $('grid').replaceChildren(...list.map(f => {
+    const name = f.path.slice(DIR.length + 1), url = link(f.path), n = fresh.get(f.path);
+    const pending = n && n.state !== 'live';
+    const cp = el('button', {className: 'copy' + (pending ? '' : ' main'), textContent: 'Copy link', disabled: !!pending, onclick: () => copy(url, cp)});
+    const del = el('button', {className: 'bad', textContent: 'Delete', onclick: () => remove(f, del)});
+    del.setAttribute('aria-label', 'Delete ' + name);
+    cp.setAttribute('aria-describedby', 'n-' + name);
+    const note = !n ? size(f.size) : n.state === 'live' ? size(f.size) + ', ready' : n.state === 'slow' ? 'Still not online. Check the Actions tab of your repo, then reload.' : 'Going online, about a minute…';
+    return el('article', {className: 'item'}, thumb(n ? n.preview : url, name),
+      el('div', {className: 'body'}, el('div', {className: 'name', id: 'n-' + name, textContent: name}), el('div', {className: 'dim', textContent: note}), el('div', {className: 'row'}, cp, del)));
+  }));
+}
+function drawQueue() {
+  $('queue').hidden = !queue.length;
+  $('go').textContent = queue.length > 1 ? 'Upload ' + queue.length + ' files' : 'Upload';
+  $('go').disabled = $('clear').disabled = busy;
+  $('qlist').replaceChildren(...queue.map(q => {
+    const inp = el('input', {type: 'text', value: q.name, disabled: busy, autocapitalize: 'off', spellcheck: false, oninput: () => q.name = inp.value});
+    inp.setAttribute('aria-label', 'File name');
+    q.bar = el('progress', {max: 1, value: q.sha ? 1 : 0, hidden: !busy});
+    const x = el('button', {textContent: 'Remove', disabled: busy, onclick: () => { URL.revokeObjectURL(q.preview); queue = queue.filter(o => o !== q); drawQueue(); }});
+    return el('div', {className: 'q'}, thumb(q.preview, 'x.' + q.ext),
+      el('div', {}, el('div', {className: 'nm'}, inp, el('span', {className: 'dim', textContent: '.' + q.ext})),
+        el('div', {className: 'dim', textContent: size(q.file.size) + (q.file.size > BIG ? ', large: may fail or not embed' : '')}), q.bar), x);
+  }));
+}
+
+/* ---------- actions ---------- */
+const slug = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '-').replace(/^[-_]+|[-_]+$/g, '').slice(0, 60);
+const rand = () => [...crypto.getRandomValues(new Uint8Array(3))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+function add(list) {
+  if (!me || busy) return;
+  const bad = [];
+  for (const file of list) {
+    const m = file.name.match(/^(.*)\.([^.]+)$/);
+    let ext = m ? m[2].toLowerCase() : '';
+    if (!Object.hasOwn(TYPES, ext)) ext = Object.keys(TYPES).find(k => TYPES[k] === file.type) || '';
+    if (!ext) { bad.push(file.name + ' (type not supported)'); continue; }
+    if (!file.size) { bad.push(file.name + ' (empty)'); continue; }
+    if (file.size > MAX) { bad.push(file.name + ' (over 100 MB)'); continue; }
+    queue.push({file, ext, name: slug(m ? m[1] : file.name) || rand(), preview: URL.createObjectURL(file)});
+  }
+  say(bad.length ? 'Skipped: ' + bad.join(', ') : '', true);
+  drawQueue();
+}
+const b64 = file => new Promise((ok, no) => {
+  const r = new FileReader();
+  r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1));
+  r.onerror = () => no(new Error('Could not read ' + file.name));
+  r.readAsDataURL(file);
+});
+async function upload() {
+  if (busy || !queue.length) return;
+  busy = true; drawQueue(); say('Uploading…');
+  let current = '';
+  try {
+    await verify(cfg);
+    for (const q of queue) {
+      if (q.sha) continue;             // already sent in an earlier try
+      current = q.name + '.' + q.ext;
+      q.sha = (await api('POST', '/git/blobs', {content: await b64(q.file), encoding: 'base64'}, p => q.bar.value = p)).sha;
+      q.bar.value = 1;
+    }
+    current = '';
+    await refresh();                   // never overwrite: an old link must keep its picture
+    const taken = new Set(files.map(f => f.path.toLowerCase()));
+    for (const q of queue) {
+      const n = slug(q.name) || rand();
+      q.path = DIR + '/' + n + '.' + q.ext;
+      while (taken.has(q.path.toLowerCase())) q.path = DIR + '/' + n + '-' + rand() + '.' + q.ext;
+      taken.add(q.path.toLowerCase());
+    }
+    const entries = queue.map(q => ({path: q.path, mode: '100644', type: 'blob', sha: q.sha}));
+    entries.push({path: '.nojekyll', mode: '100644', type: 'blob', content: '\n'});  // faster, plain publishing
+    await commit(entries, 'Add ' + queue.length + (queue.length > 1 ? ' files' : ' file'));
+    for (const q of queue) {
+      files.push({path: q.path, size: q.file.size});
+      fresh.set(q.path, {preview: q.preview, state: 'wait'});
+      watch(q.path);
+    }
+    queue = [];
+    say('Uploaded. The copy button unlocks as soon as the link works.');
+    drawLib();
+  } catch (e) { say((current ? current + ': ' : '') + e.message, true); }
+  busy = false; drawQueue();
+}
+// The query string keeps a cached "not found" away from the clean link.
+async function watch(path) {
+  const end = Date.now() + 10 * 60000, n = fresh.get(path);
+  while (Date.now() < end && fresh.has(path)) {
+    await wait(5000);
+    try { if ((await fetch(link(path) + '?check=' + Date.now(), {method: 'HEAD', cache: 'no-store'})).ok) { n.state = 'live'; break; } } catch {}
+  }
+  if (n.state !== 'live') n.state = 'slow';
+  if (![...fresh.values()].some(v => v.state === 'wait') && n.state === 'live') say('Ready. Copy a link and paste it in Discord.');
+  drawLib();
+}
+async function remove(f, btn) {
+  if (busy) return;
+  if (!confirm('Delete ' + f.path.slice(DIR.length + 1) + '? Its link will stop working everywhere. The file stays in the repo’s history.')) return;
+  busy = true; btn.disabled = true; $('go').disabled = true;
+  try {
+    await verify(cfg);
+    await commit([{path: f.path, mode: '100644', type: 'blob', sha: null}], 'Delete ' + f.path);
+    files = files.filter(o => o.path !== f.path); fresh.delete(f.path); say('Deleted.');
+  } catch (e) { say(e.message, true); }
+  busy = false; drawLib(); drawQueue();
+}
+async function connect() {
+  const repo = $('repo').value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/(\.git)?\/*$/, ''), token = $('token').value.trim();
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return say('Enter the repo as owner/name.', true);
+  if (!token) return say('Paste your token first.', true);
+  $('connect').disabled = true; say('Checking with GitHub…');
+  try {
+    const r = await verify({repo, token});
+    cfg = {repo: r.full_name, branch: r.default_branch, token};
+    save(cfg, $('remember').checked);
+    await refresh(); say(''); view(false); drawLib();
+  } catch (e) { say(e.message, true); }
+  $('connect').disabled = false;
+}
+
+/* ---------- wiring ---------- */
+$('connect').onclick = connect;
+$('token').onkeydown = $('repo').onkeydown = e => { if (e.key === 'Enter') connect(); };
+$('settings').onclick = () => { if (!busy) { say(''); view(true); } };
+$('cancel').onclick = () => { say(''); view(false); };
+$('forget').onclick = () => { wipe(); cfg = null; me = ''; say('Token removed from this device.'); view(true); };
+$('drop').onclick = () => $('file').click();
+$('file').onchange = e => { add([...e.target.files]); e.target.value = ''; };
+$('go').onclick = upload;
+$('clear').onclick = () => { queue.forEach(q => URL.revokeObjectURL(q.preview)); queue = []; say(''); drawQueue(); };
+addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])]; if (f.length) { e.preventDefault(); add(f); } });
+addEventListener('dragover', e => { e.preventDefault(); $('drop').classList.add('over'); });
+addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+addEventListener('drop', e => { e.preventDefault(); $('drop').classList.remove('over'); add([...e.dataTransfer.files]); });
+addEventListener('beforeunload', e => { if (busy) e.preventDefault(); });
+
+(async () => {
+  cfg = load();
+  if (!cfg) return view(true);
+  say('Checking with GitHub…');
+  try { await verify(cfg); await refresh(); say(''); view(false); drawLib(); }
+  catch (e) { view(true); say(e.message, true); }
+})();
+</script>
+</body>
+</html>
